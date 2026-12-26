@@ -6,9 +6,10 @@ One [Caddy](https://caddyserver.com) for several MCP servers on one VPS. Each se
 
 You need Docker with the Compose plugin, and TCP port 443 open to the internet in your provider's firewall. Port 80 can stay closed.
 
-Start Caddy from this folder:
+Then download this repository and start Caddy:
 
 ```bash
+git clone https://github.com/liao-andy/mcp-caddy && cd mcp-caddy
 docker compose up -d
 ```
 

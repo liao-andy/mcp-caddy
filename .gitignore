@@ -1,0 +1,3 @@
+# Your own sites stay on your server.
+caddy/sites/*.caddy
+.env

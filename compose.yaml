@@ -1,0 +1,49 @@
+# One Caddy for every MCP server on this machine. How to use it: README.md
+name: mcp-caddy
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: mcp-caddy
+    restart: unless-stopped
+    # HTTPS only. Certificates are fetched over this port too, so port 80 stays
+    # closed.
+    ports:
+      - "443:443"
+    volumes:
+      # The whole folder instead of single files: a container keeps seeing the old
+      # version of a mounted file after git or an editor replaces it.
+      - ./caddy:/etc/caddy:ro
+      - data:/data
+      - config:/config
+    networks:
+      - mcp
+    # About 15 MB in use.
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  # MCP servers join this network from their own compose.yaml.
+  mcp:
+    name: mcp-caddy
+
+volumes:
+  # Certificates and their keys. Keep it: Let's Encrypt limits how often it issues
+  # the same certificate.
+  data:
+  config:

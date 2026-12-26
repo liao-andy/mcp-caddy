@@ -1,0 +1,4 @@
+# Copy this to my-mcp.caddy, then fill in your own hostname, container and port.
+my-mcp.example.com {
+	import mcp my-mcp:8000
+}

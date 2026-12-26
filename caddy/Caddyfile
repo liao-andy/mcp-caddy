@@ -1,0 +1,45 @@
+# Settings shared by all MCP servers. The servers themselves are in sites/.
+{
+	# Nothing needs the admin API. README.md shows how to reload without it.
+	admin off
+
+	# Port 80 stays closed: certificates come over 443 (TLS-ALPN-01).
+	auto_https disable_redirects
+	cert_issuer acme {
+		disable_http_challenge
+	}
+
+	servers {
+		# HTTP/3 needs UDP port 443, which compose.yaml does not publish.
+		protocols h1 h2
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+# Use in a site block:  import mcp <container>:<port> [extra paths...]
+# Only /mcp and the extra paths reach the server. Everything else is a 404.
+(mcp) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	# Same as the default limit of the MCP Python SDK.
+	request_body {
+		max_size 4MiB
+	}
+
+	@public path /mcp {args[1:]}
+	handle @public {
+		reverse_proxy {args[0]}
+	}
+	handle {
+		respond 404
+	}
+}
+
+import sites/*.caddy
